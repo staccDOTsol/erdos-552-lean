@@ -1,6 +1,6 @@
 # erdos-552-lean
 
-Standalone zero-import Lean 4.37.1 formalization of Parsons' upper bound, even-square parity tightening, and the Erdos-Renyi polarity-graph lower bound for the cycle-star Ramsey number `R(C_4, S_n)` (Erdos Problem #552).
+Standalone zero-import Lean 4.37.1 formalization of Parsons' upper bound, even-square parity tightening, and the Erdos-Renyi polarity-graph lower bounds (for all primes `p >= 2` and all prime squares `q = p^2`) for the cycle-star Ramsey number `R(C_4, S_n)` (Erdos Problem #552).
 
 Author: Jarett Dunn (`@staccoverflow`).
 
@@ -8,7 +8,7 @@ Author: Jarett Dunn (`@staccoverflow`).
 
 Erdos Problem #552 asks to determine `R(C_4, S_n)` where `S_n = K_{1, n}` is the star on `n + 1` vertices. The full problem remains open.
 
-This repository contains two standalone pure Lean `4.37.1` core files (zero imports, zero Mathlib, zero `Std`, zero `sorry`, zero `native_decide`, standard axioms only):
+This repository contains three standalone pure Lean `4.37.1` core files (zero imports, zero Mathlib, zero `Std`, zero `sorry`, zero `native_decide`, standard axioms only):
 
 ### `Erdos552Parsons.lean` (Upper Bound & Even-Square Parity Tightening)
 
@@ -26,6 +26,16 @@ For every prime `p >= 2`, constructs the Erdos-Renyi orthogonal polarity graph `
 - `Erdos552Polarity.erGraph_deg_ge`: every vertex in `ER_p` has degree at least `p` (via `Fin p` pigeonhole).
 - `Erdos552Polarity.erdos552_polarity_lower_bound`: for all primes `p >= 2`, `(allPts p hp.1).length = p * p + p + 1`, `SimpleGraph_C4Free (erAdj (p := p))`, and every vertex has at least `p` distinct neighbors (so at most `p^2` non-neighbors, hence no complement star `S_{p^2 + 1}`, giving `R(C_4, S_{p^2 + 1}) >= p^2 + p + 2`). *(Note: header docstring line 19 mentions `erGraph_no_comp_star`, which is folded into `erdos552_polarity_lower_bound`.)*
 
+### `Erdos552PrimeSq.lean` (Prime-Square Polarity-Graph Lower Bound)
+
+Extends `ER_p` from primes to all prime squares `q = p^2` (`q = 4, 9, 25, 49, 121, ...`) via a polymorphic `FinField` interface for `PG(2, F)` and an explicit construction of `F_{p^2} = F_p[alpha] / (alpha^2 = c*alpha + d)`:
+
+- `Erdos552PrimeSq.erGraph_isC4Free`: `ER(K)` is `C_4`-free for any finite field `K` (3D cross-product uniqueness).
+- `Erdos552PrimeSq.erGraph_deg_ge`: every vertex in `ER(K)` has degree at least `|K|` (pigeonhole on `K.elems`).
+- `Erdos552PrimeSq.polarity_lower_bound`: generic `q^2 + q + 1` vertex count, `C_4`-freeness, and minimum degree `>= q` for any finite field `K` of order `q`.
+- `Erdos552PrimeSq.exists_irredQuad`: every prime `p >= 2` admits an irreducible quadratic `x^2 - c*x - d` over `F_p` (`x^2 - x - 1` for `p = 2`, non-residue via `pigeonhole_fin` for odd `p >= 3`).
+- `Erdos552PrimeSq.erdos552_prime_sq_lower_bound`: for all primes `p >= 2`, constructs `K : FinField (Fq2 p)` of order `q = p^2` with `|allPts K| = p^4 + p^2 + 1`, `C_4`-free, and minimum degree `>= p^2` (`R(C_4, S_{p^4 + 1}) >= p^4 + p^2 + 2`).
+
 ## Verification
 
 Toolchain: Lean `4.37.1`.
@@ -33,6 +43,7 @@ Toolchain: Lean `4.37.1`.
 ```sh
 lean -DautoImplicit=false Erdos552Parsons.lean
 lean -DautoImplicit=false Erdos552Polarity.lean
+lean -DautoImplicit=false Erdos552PrimeSq.lean
 shasum -a 256 -c SHA256SUMS.txt
 ```
 
@@ -46,6 +57,11 @@ Axiom audit output:
 - `Erdos552Polarity.erGraph_isC4Free`: `[propext, Classical.choice, Quot.sound]`
 - `Erdos552Polarity.erGraph_deg_ge`: `[propext, Classical.choice, Quot.sound]`
 - `Erdos552Polarity.erdos552_polarity_lower_bound`: `[propext, Classical.choice, Quot.sound]`
+- `Erdos552PrimeSq.erGraph_isC4Free`: `[propext, Classical.choice, Quot.sound]`
+- `Erdos552PrimeSq.erGraph_deg_ge`: `[propext, Classical.choice, Quot.sound]`
+- `Erdos552PrimeSq.polarity_lower_bound`: `[propext, Classical.choice, Quot.sound]`
+- `Erdos552PrimeSq.exists_irredQuad`: `[propext, Classical.choice, Quot.sound]`
+- `Erdos552PrimeSq.erdos552_prime_sq_lower_bound`: `[propext, Classical.choice, Quot.sound]`
 
 Zero imports, zero Mathlib, zero `Std`, zero `sorry`, zero `native_decide`, zero errors, zero warnings.
 
