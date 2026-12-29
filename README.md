@@ -1,3 +1,5 @@
+> **Support independent research (one-time or monthly):** [Sponsor on GitHub Sponsors](https://github.com/sponsors/staccDOTsol)
+
 # erdos-552-lean
 
 Standalone zero-import Lean 4.37.1 formalization of Parsons' upper bound, even-square parity tightening, and the Erdos-Renyi polarity-graph lower bounds (for all primes `p >= 2`, all prime squares `q = p^2`, and all prime powers `q = p^r`) for the cycle-star Ramsey number `R(C_4, S_n)` (Erdos Problem #552).
